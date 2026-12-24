@@ -7,7 +7,7 @@ const N = Object.fromEntries(NUTRIENTS.map(n => [n.k, n]));
 let ciqual = [];
 export const catalog = () => ciqual;
 export async function loadCiqual() {
-  const r = await fetch('data/ciqual.json'); if (!r.ok) throw new Error(r.status);
+  const r = await fetch('ciqual.json'); if (!r.ok) throw new Error(r.status);
   const { keys, foods } = await r.json();
   ciqual = foods.map(f => ({ id: 'cq:' + f[0], src: 'ciqual', name: f[1], brand: '', portion: null, n: Object.fromEntries(keys.map((k, i) => [k, f[i + 2]]).filter(x => x[1] != null)) }));
 }

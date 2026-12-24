@@ -1,4 +1,4 @@
-@font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: Archivo; src: url(archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 :root {
   /* Couleurs des disques olympiques sur le bleu nuit du plateau */
   --night: #14213D; --night-2: #22335A; --chalk: #F4F7FC; --chalk-2: #B4C0D6; --steel: #7E8DAA;
