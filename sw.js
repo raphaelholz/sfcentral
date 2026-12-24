@@ -1,7 +1,7 @@
 // Démarrage immédiat depuis le cache ; les fichiers sont rafraîchis en arrière-plan pour l'ouverture suivante.
-const CACHE = 'fonte-v5';
+const CACHE = 'fonte-v6';
 const FILES = ['./', 'style.css', 'manifest.webmanifest', 'archivo.woff2', 'ciqual.json', 'icon-180.png', 'icon-192.png',
-  ...['main', 'ui', 'db', 'calc', 'charts', 'exercises', 'demo', 'food', 'weight', 'lift', 'settings', 'steps'].map(f => `${f}.js`)];
+  ...['main', 'ui', 'haptics', 'db', 'calc', 'charts', 'exercises', 'demo', 'food', 'weight', 'lift', 'settings', 'steps'].map(f => `${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('fonte-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

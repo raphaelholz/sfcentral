@@ -1,4 +1,5 @@
 import { iso, addDays, toDate, parseNum } from './calc.js';
+import { withHaptic } from './haptics.js';
 
 /* Gabarits HTML : toute valeur insérée est échappée, sauf un autre fragment h`` */
 class Html { constructor(s) { this.s = s; } toString() { return this.s; } }
@@ -29,7 +30,7 @@ export const icon = n => new Html(`<svg class="i" viewBox="0 0 24 24" aria-hidde
 const acts = {}, chgs = {};
 export const on = o => Object.assign(acts, o);
 export const onChange = o => Object.assign(chgs, o);
-document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (t && !t.disabled) acts[t.dataset.act]?.(t, e); });
+document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (t && !t.disabled) withHaptic(t, e, () => acts[t.dataset.act]?.(t, e)); });
 document.addEventListener('change', e => { const t = e.target.closest('[data-chg]'); if (t) chgs[t.dataset.chg]?.(t, e); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[inputmode]')) e.target.blur(); });
 
