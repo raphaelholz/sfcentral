@@ -1,11 +1,12 @@
 import { open, setErrorHandler, DEMO } from './db.js';
 import { h, icon, on, app, toast, today } from './ui.js';
 import * as food from './food.js';
+import * as add from './add.js';
 import * as weight from './weight.js';
 import * as lift from './lift.js';
 import './settings.js';
 
-const TABS = { food: ['Alimentation', food], weight: ['Poids', weight], lift: ['Musculation', lift] };
+const TABS = { food: ['Alimentation', food], add: ['Ajouter', add], weight: ['Poids', weight], lift: ['Musculation', lift] };
 const view = document.getElementById('view'), nav = document.getElementById('tabs');
 app.render = () => {
   const [name, mod] = TABS[app.tab];
@@ -22,9 +23,9 @@ on({ tab: el => { tab(el.dataset.v); nav.querySelector('[aria-current]').focus({
 
 setErrorHandler(e => toast(e?.name === 'QuotaExceededError' ? 'Stockage plein : exporte une sauvegarde puis libère de la place.' : 'L’enregistrement a échoué. Recharge l’app avant de continuer.'));
 try {
-  const base = food.loadCiqual().catch(() => toast('La base d’aliments n’a pas pu être chargée. Recharge l’app.'));
+  const base = add.loadCiqual().catch(() => toast('La base d’aliments n’a pas pu être chargée. Recharge l’app.'));
   await open();
-  if (DEMO) { await base; await (await import('./demo.js')).seed(food.catalog()); }
+  if (DEMO) { await base; await (await import('./demo.js')).seed(add.catalog()); }
   tab(location.hash.slice(1), false);
   navigator.storage?.persist?.();
 } catch (e) {

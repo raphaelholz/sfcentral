@@ -1,8 +1,9 @@
 // Données fictives pour ?demo, dans une base séparée des vraies données.
 import { S, putMany, put, uid } from './db.js';
-import { addDays } from './calc.js';
+import { addDays, compose } from './calc.js';
 import { STARTERS } from './exercises.js';
 import { today } from './ui.js';
+const pick = ({ n, portion }) => ({ n, portion });
 export async function seed(ciqual) {
   if (S.days.size) return;
   let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, r = (a, b) => a + rnd() * (b - a);
@@ -19,6 +20,11 @@ export async function seed(ciqual) {
   const base = { dc: 80, dih: 28, deh: 22, el: 10, ep: 27.5, tract: 0, rb: 70, th: 60, pdr: 40, ch: 14, sq: 100, sdr: 90, le: 55, lca: 40, md: 80 }, wos = [];
   for (let i = 118, n = 0; i >= 0; i -= n % 3 ? 2 : 1, n++) { const t = tpls[n % 3], p = (118 - i) / 118;
     wos.push({ id: uid(), at: n, date: addDays(today(), -i), name: t.name, note: '', items: t.items.map(it => ({ ex: it.ex, reps: it.reps, sets: Array.from({ length: it.sets }, (_, j) => ({ w: Math.round(base[it.ex] * (1 + p * .16) / 2.5) * 2.5, r: Math.max(4, parseInt(it.reps) + Math.round(r(0, 2.4)) - (j > 1 ? 1 : 0)), ok: true })) })) }); }
+  // Séances récentes façon « top set », avec un superset
+  tpls[0].items[4].ss = true; for (const w of wos.slice(-9)) { w.items.forEach(it => { it.n = it.sets.length; it.sets = [it.sets[0]]; }); if (w.name === 'Push') w.items[4].ss = true; }
+  wos.at(-1).note = 'Bonne séance, garder les mêmes charges';
+  const items = [e(av, 80), e(fb, 200), e(ba, 120)].filter(Boolean), dish = [e(po, 600), e(ri, 900), e(br, 500), e(hu, 30)].filter(Boolean);
+  await putMany('foods', [{ id: 'me:repas', src: 'repas', name: 'Petit-déj. de semaine', brand: '', items, last: 2, ...pick(compose(items)) }, { id: 'me:plat', src: 'plat', name: 'Poulet riz brocoli', brand: '', items: dish, portions: 4, cooked: null, last: 1, ...pick(compose(dish, 4)) }]);
   await putMany('days', days); await putMany('tpls', tpls); await putMany('wos', wos);
   await put('settings', { id: 'main', goal: 'perte', targetWeight: 80, goals: [{ from: '0000-01-01', kcal: 2500, steps: 8000 }, { from: addDays(today(), -20), kcal: 2300, steps: 9500 }], prot: 180, carb: 230, fat: 70, fiber: 30, volMin: 10, volMax: 20 });
 }

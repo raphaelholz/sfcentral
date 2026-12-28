@@ -1,0 +1,28 @@
+// Petite icône d'un aliment, devinée d'après son nom : le mot reconnu le plus tôt dans le nom l'emporte (« riz au lait » → riz).
+// Ce sont des emojis : rien à télécharger, ils viennent du téléphone.
+import { norm } from './calc.js';
+const RULES = Object.entries({
+  '🍗': 'poulet dinde volaille canard oie pintade chapon caille poule magret nugget cordon aiguillette',
+  '🥩': 'boeuf steak veau agneau mouton viande cheval entrecote bavette rumsteck faux-filet gibier lapin chevreuil sanglier abat foie rognon carpaccio cote tournedos',
+  '🥓': 'bacon lardon porc jambon poitrine lard echine', '🌭': 'saucisse saucisson chorizo merguez knack hot-dog andouill boudin rosette salami mortadelle pate-de-campagne rillettes terrine chipolata cervelas',
+  '🐟': 'poisson saumon thon cabillaud colin sardine maquereau truite merlu lieu bar dorade daurade sole hareng anchois morue surimi eglefin fletan lotte rouget turbot raie anguille carpe brochet perche tilapia panga merlan carrelet plie limande congre esturgeon requin mulet capelan julienne',
+  '🦐': 'crevette gambas langoustine', '🦞': 'homard langouste', '🦀': 'crabe tourteau', '🦪': 'huitre moule coquille coque bulot palourde escargot', '🦑': 'calamar calmar encornet seiche poulpe',
+  '🥚': 'oeuf omelette', '🥛': 'lait whey proteine caseine shaker kefir', '🧀': 'fromage emmental comte camembert mozzarella gruyere chevre feta parmesan brie roquefort raclette cheddar ricotta reblochon cantal gouda bleu saint-nectaire munster beaufort edam mascarpone tomme morbier maroilles burrata mimolette salers abondance',
+  '🥣': 'yaourt yogourt skyr petit-suisse faisselle fromage-blanc specialite-laitiere muesli granola cereale flocon avoine porridge son soupe potage bouillon veloute gaspacho', '🍮': 'flan creme-dessert creme-caramel creme-brulee mousse entremets panna-cotta dessert creme guimauve', '🧈': 'beurre margarine matiere-grasse saindoux',
+  '🍚': 'riz risotto', '🍝': 'pate pates spaghetti macaroni tagliatelle lasagne ravioli nouille penne coquillettes cannelloni gnocchi', '🌾': 'ble quinoa boulgour semoule couscous epeautre orge sarrasin seigle farine millet polenta amidon levure germe tapioca mil chapelure',
+  '🍞': 'pain toast brioche biscotte mie', '🥖': 'baguette', '🥐': 'croissant viennoiserie chausson', '🥞': 'crepe pancake galette blini', '🧇': 'gaufre', '🥯': 'bagel', '🥪': 'sandwich croque panini club', '🍔': 'hamburger burger cheeseburger', '🍕': 'pizza', '🌯': 'kebab wrap burrito fajita tortilla', '🌮': 'tacos taco', '🥧': 'tarte quiche tourte clafoutis', '🍣': 'sushi maki', '🥟': 'nem samoussa raviole beignet accra', '🥗': 'salade taboule crudite laitue mache roquette endive',
+  '🍟': 'frites frite', '🥔': 'pomme-de-terre pommes-de-terre puree chips gratin', '🍠': 'patate-douce patate igname manioc', '🥕': 'carotte panais navet betterave radis celeri', '🥦': 'brocoli chou choux', '🍅': 'tomate ratatouille ketchup', '🥒': 'concombre cornichon courgette', '🍆': 'aubergine', '🫑': 'poivron', '🌶️': 'piment harissa', '🌽': 'mais pop-corn', '🧅': 'oignon echalote poireau ciboulette', '🧄': 'ail', '🍄': 'champignon cepe girolle truffe', '🥬': 'epinard blette artichaut asperge fenouil legume cresson algue salsifis topinambour rutabaga nori pissenlit scarole', '🫛': 'petits-pois petit-pois haricot-vert haricots-verts pois feve edamame', '🫘': 'haricot lentille flageolet pois-chiche soja tofu houmous tempeh seitan cassoulet chili', '🥑': 'avocat guacamole',
+  '🎃': 'potiron potimarron citrouille courge butternut',
+  '🍎': 'pomme compote', '🍌': 'banane', '🍊': 'orange clementine mandarine pamplemousse', '🍋': 'citron', '🍐': 'poire', '🍑': 'peche nectarine abricot prune mirabelle pruneau', '🍓': 'fraise', '🫐': 'myrtille framboise mure cassis groseille airelle', '🍒': 'cerise', '🍇': 'raisin', '🍉': 'pasteque', '🍈': 'melon', '🍍': 'ananas', '🥭': 'mangue papaye', '🥝': 'kiwi', '🥥': 'coco lait-de-coco', '🫒': 'olive huile', '🍏': 'fruit figue datte litchi grenade goyave rhubarbe',
+  '🌰': 'amande noix noisette cajou pistache chataigne marron pecan macadamia graine sesame lin chia tournesol graine-de-courge', '🥜': 'cacahuete arachide beurre-de-cacahuete', '🍫': 'chocolat cacao pate-a-tartiner barre nutella', '🍪': 'biscuit cookie sable speculoos madeleine boudoir gauffrette', '🍰': 'gateau cake cheesecake patisserie eclair moelleux brownie muffin macaron genoise tiramisu', '🍦': 'glace sorbet', '🍬': 'bonbon confiserie sucre caramel nougat gomme reglisse', '🍯': 'miel confiture sirop gelee-de marmelade',
+  '☕': 'cafe expresso cappuccino chicoree', '🍵': 'the tisane infusion matcha', '🥤': 'soda cola limonade boisson energisant', '🧃': 'jus nectar smoothie', '💧': 'eau', '🍺': 'biere cidre', '🍷': 'vin', '🥃': 'alcool rhum whisky vodka liqueur pastis gin cocktail aperitif', '🧂': 'sel sauce moutarde mayonnaise vinaigre vinaigrette poivre epice curry herbe basilic persil cumin paprika cannelle thym bicarbonate edulcorant miso', '🍲': 'pot-au-feu ragout blanquette bourguignon paella choucroute curry tajine',
+}).flatMap(([e, w]) => w.split(' ').map(x => [e, x])).sort((a, b) => b[1].length - a[1].length); // à égalité de place, l'expression la plus précise
+const RX = RULES.map(([e, w]) => [e, new RegExp('(?:^|[^a-z])' + w.replace(/-/g, '[ -]') + (w.length < 5 ? '(?:[sx]?)(?![a-z])' : ''))]);
+const memo = new Map();
+export function emoji({ name, src }) {
+  const k = (src || '') + name; if (memo.has(k)) return memo.get(k);
+  const n = norm(name); let best = null, at = Infinity;
+  for (const [e, r] of RX) { const i = n.search(r); if (i >= 0 && i < at) { at = i; best = e; } }
+  best ||= src === 'repas' ? '🍱' : src === 'plat' ? '🍲' : '🍽️';
+  memo.set(k, best); return best;
+}

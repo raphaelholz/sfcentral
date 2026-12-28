@@ -65,6 +65,11 @@ export function sumEntries(entries) {
   }
   return { total, known, count: entries.length };
 }
+// Plat ou repas composé : valeurs ramenées à 100 g. `cooked` : poids une fois cuit, s'il diffère de la somme des ingrédients
+export function compose(items, portions = 1, cooked = null) {
+  const total = sumEntries(items).total, weight = cooked || items.reduce((a, e) => a + e.qty, 0);
+  return { total, weight, portion: +(weight / portions).toFixed(1), n: Object.fromEntries(Object.entries(total).map(([k, v]) => [k, +(v / weight * 100).toFixed(4)])) };
+}
 export const MEALS = [['pdj', 'Petit-déjeuner'], ['dej', 'Déjeuner'], ['col', 'Collation'], ['din', 'Dîner']];
 export const dayEntries = day => MEALS.flatMap(([m]) => day?.food?.[m] || []);
 // null si rien n'est saisi : un jour vide ne compte pas comme un jour à 0 kcal
@@ -130,8 +135,22 @@ export function weeklyPace(points) {
 export const MUSCLES = ['Pectoraux', 'Dos', 'Épaules', 'Trapèzes', 'Biceps', 'Triceps', 'Avant-bras', 'Abdos', 'Quadriceps', 'Ischios', 'Fessiers', 'Mollets'];
 export const isWork = s => !!s.ok && !s.warm && s.r > 0;          // série de travail validée
 export const oneRM = (w, r) => r <= 1 ? w : w * (1 + r / 30);      // formule d'Epley
-export const workSets = wo => wo.items.reduce((n, it) => n + it.sets.filter(isWork).length, 0);
-export const tonnage = wo => wo.items.reduce((n, it) => n + it.sets.filter(isWork).reduce((a, s) => a + (s.w || 0) * s.r, 0), 0);
+// Séries faites sur un exercice. `n` : nombre indiqué à la main quand seule la meilleure série (top set) est notée.
+export const setCount = it => { const k = it.sets.filter(isWork).length; return k ? Math.max(k, it.n || 0) : 0; };
+export const workSets = wo => wo.items.reduce((n, it) => n + setCount(it), 0);
+// Meilleure série : la plus lourde, puis le plus de répétitions
+export const topSet = sets => sets.filter(isWork).reduce((a, s) => !a || (s.w || 0) > (a.w || 0) || ((s.w || 0) === (a.w || 0) && s.r > a.r) ? s : a, null);
+// Écart avec la dernière fois. sens : 1 mieux, -1 moins bien, 0 pareil (à charge différente, le 1RM estimé tranche)
+export function compareSets(cur, prev) {
+  const w = +((cur.w || 0) - (prev.w || 0)).toFixed(2), r = cur.r - prev.r;
+  const d = w && r && Math.sign(w) !== Math.sign(r) ? +(oneRM(cur.w || 0, cur.r) - oneRM(prev.w || 0, prev.r)).toFixed(2) : w || r;
+  return { w, r, sens: Math.sign(d) };
+}
+// Supersets : `ss` relie un exercice au précédent. Renvoie les positions groupées : [[0], [1, 2], [3]]
+export const groups = items => items.reduce((g, it, i) => { it.ss && i ? g.at(-1).push(i) : g.push([i]); return g; }, []);
+export function removeItem(items, i) { i = +i; const [x] = items.splice(i, 1); if (items[i] && !x.ss) items[i].ss = false; }
+// L'ordre change, mais les liens restent à leur place
+export function moveUp(items, i) { i = +i; const a = items[i - 1], b = items[i]; items[i - 1] = { ...b, ss: !!a.ss }; items[i] = { ...a, ss: !!b.ss }; }
 
 // Séries par muscle entre deux dates : 1 pour un muscle principal, 0,5 pour un muscle secondaire
 export function volume(workouts, exo, from, to) {
@@ -139,7 +158,7 @@ export function volume(workouts, exo, from, to) {
   for (const wo of workouts) {
     if (wo.date < from || wo.date > to) continue;
     for (const it of wo.items) {
-      const e = exo(it.ex), n = it.sets.filter(isWork).length;
+      const e = exo(it.ex), n = setCount(it);
       if (!e || !n) continue;
       e.main.forEach(m => v[m] && (v[m].main += n));
       e.sec.forEach(m => v[m] && (v[m].sec += n / 2));
@@ -151,9 +170,9 @@ export function volume(workouts, exo, from, to) {
 export function exerciseHistory(workouts, exId) {
   return workouts.filter(w => w.items.some(i => i.ex === exId))
     .map(w => {
-      const sets = w.items.filter(i => i.ex === exId).flatMap(i => i.sets).filter(isWork);
+      const its = w.items.filter(i => i.ex === exId), sets = its.flatMap(i => i.sets).filter(isWork);
       if (!sets.length) return null;
-      return { id: w.id, date: w.date, sets, topW: Math.max(...sets.map(s => s.w || 0)), rm: Math.max(...sets.map(s => oneRM(s.w || 0, s.r))), topR: Math.max(...sets.map(s => s.r)) };
+      return { id: w.id, date: w.date, sets, count: its.reduce((a, i) => a + setCount(i), 0), topW: Math.max(...sets.map(s => s.w || 0)), rm: Math.max(...sets.map(s => oneRM(s.w || 0, s.r))), topR: Math.max(...sets.map(s => s.r)) };
     }).filter(Boolean).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 }
 

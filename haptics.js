@@ -1,7 +1,7 @@
 /* Vibrations légères. Android : navigator.vibrate. iPhone (iOS 17.4+) : la seule vibration permise à une app web est celle
    d'un interrupteur natif, et depuis iOS 26.5 seulement sous un vrai toucher. On pose donc sur les boutons utiles une étiquette
    transparente reliée à un interrupteur invisible (principe de ios-haptics, licence MIT, github.com/tijnjh/ios-haptics). */
-const ACTS = ['saveEntry', 'copyMeal', 'setQty', 'delEntry', 'saveFood', 'tick', 'addSet', 'start', 'gotExo', 'saveExo', 'saveTpl', 'readSteps', 'undo', 'tab'];
+const ACTS = ['saveEntry', 'quickAdd', 'addMealNow', 'saveCompose', 'copyMeal', 'setQty', 'delEntry', 'saveFood', 'tick', 'addSet', 'setsN', 'start', 'gotExo', 'saveExo', 'saveTpl', 'readSteps', 'undo', 'tab'];
 const SEL = ACTS.map(a => `button[data-act="${a}"]`).join();
 const ios = 'switch' in HTMLInputElement.prototype && navigator.maxTouchPoints > 0;
 
